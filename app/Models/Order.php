@@ -17,6 +17,7 @@ use Core\Database\ActiveRecord\Model;
  * @property OrderItem[] $items
  * @property Sale[] $sales
  * @property SideDish[] $sideDishes
+ * @property OrderSideDish[] $orderSideDishes
  */
 class Order extends Model
 {
@@ -157,8 +158,8 @@ class Order extends Model
     {
         $names = [];
 
-        foreach ($this->sideDishes as $sideDish) {
-            $names[] = $sideDish->name;
+        foreach ($this->orderSideDishes as $orderSideDish) {
+            $names[] = $orderSideDish->quantity . 'x ' . $orderSideDish->sideDish->name;
         }
 
         if (count($names) === 0) {
@@ -201,5 +202,10 @@ class Order extends Model
     public function sideDishes(): BelongsToMany
     {
         return $this->belongsToMany(SideDish::class, 'order_side_dishes', 'order_id', 'side_dish_id');
+    }
+
+    public function orderSideDishes(): HasMany
+    {
+        return $this->hasMany(OrderSideDish::class, 'order_id');
     }
 }

@@ -98,6 +98,7 @@ CREATE TABLE order_side_dishes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT NOT NULL,
     side_dish_id INT NOT NULL,
+    quantity INT NOT NULL,
     UNIQUE KEY uq_order_side_dishes_order_id_side_dish_id (order_id, side_dish_id),
     CONSTRAINT fk_order_side_dishes_order_id
         FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,

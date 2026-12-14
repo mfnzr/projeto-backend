@@ -27,3 +27,7 @@ nav.navbar {
   width: 315px;
   height: 315px;
 }
+
+.quantity-input {
+  width: 5rem;
+}

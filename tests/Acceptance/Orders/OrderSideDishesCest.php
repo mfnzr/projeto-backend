@@ -170,8 +170,12 @@ class OrderSideDishesCest extends BaseAcceptanceCest
         $page->selectOption('#side_dish_select', 'Farofa');
         $page->click('Adicionar');
 
-        $page->waitForText('Não foi possível adicionar: use uma quantidade inteira maior que zero e um acompanhamento que ainda não está no pedido', 5, '#side_dish_message');
-        Assert::assertCount(1, OrderSideDish::all());
+        $page->waitForText(
+            'Não foi possível adicionar: use uma quantidade inteira maior que zero'
+            . ' e um acompanhamento que ainda não está no pedido',
+            5,
+            '#side_dish_message'
+        );        Assert::assertCount(1, OrderSideDish::all());
     }
 
     public function adminCannotDeleteSideDishUsedInOrders(AcceptanceTester $page): void

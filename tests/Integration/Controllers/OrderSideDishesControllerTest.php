@@ -95,8 +95,11 @@ class OrderSideDishesControllerTest extends ControllerTestCase
 
         $json = json_decode($response, true);
 
-        $this->assertEquals('Não foi possível adicionar: use uma quantidade inteira maior que zero e um acompanhamento que ainda não está no pedido', $json['error']);
-        $this->assertCount(1, OrderSideDish::all());
+        $this->assertEquals(
+            'Não foi possível adicionar: use uma quantidade inteira maior que zero'
+            . ' e um acompanhamento que ainda não está no pedido',
+            $json['error']
+        );        $this->assertCount(1, OrderSideDish::all());
     }
 
     public function test_create_should_return_error_when_order_does_not_exist(): void
@@ -139,7 +142,11 @@ class OrderSideDishesControllerTest extends ControllerTestCase
 
         $json = json_decode($response, true);
 
-        $this->assertEquals('Não foi possível adicionar: use uma quantidade inteira maior que zero e um acompanhamento que ainda não está no pedido', $json['error']);
+        $this->assertEquals(
+            'Não foi possível adicionar: use uma quantidade inteira maior que zero'
+            . ' e um acompanhamento que ainda não está no pedido',
+            $json['error']
+        );
         $this->assertCount(0, OrderSideDish::all());
     }
 

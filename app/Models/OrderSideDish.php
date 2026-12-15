@@ -10,13 +10,14 @@ use Core\Database\ActiveRecord\Model;
  * @property int $id
  * @property int $order_id
  * @property int $side_dish_id
+ * @property int $quantity
  * @property Order $order
  * @property SideDish $sideDish
  */
 class OrderSideDish extends Model
 {
     protected static string $table = 'order_side_dishes';
-    protected static array $columns = ['order_id', 'side_dish_id'];
+    protected static array $columns = ['order_id', 'side_dish_id', 'quantity'];
 
     public function validates(): void
     {
@@ -32,8 +33,10 @@ class OrderSideDish extends Model
             }
         }
 
+        Validations::positiveInteger('quantity', $this);
+
         $conditions = ['order_id' => $this->order_id, 'side_dish_id' => $this->side_dish_id];
-        if (!$this->hasErrors() && self::exists($conditions)) {
+        if ($this->newRecord() && !$this->hasErrors() && self::exists($conditions)) {
             $this->addError('side_dish_id', 'esse acompanhamento já está no pedido!');
         }
     }

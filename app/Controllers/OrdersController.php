@@ -37,7 +37,7 @@ class OrdersController extends Controller
             $this->redirectTo(route('orders.index'));
         }
 
-        $orderSideDishes = $order->sideDishes;
+        $orderSideDishes = $order->orderSideDishes;
         $sideDishes = SideDish::all();
 
         $this->render('orders/show', compact('title', 'order', 'orderSideDishes', 'sideDishes'));

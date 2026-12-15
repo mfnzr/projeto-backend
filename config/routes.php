@@ -59,6 +59,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/orders/{order_id}/side-dishes', [OrderSideDishesController::class, 'create'])
         ->name('order_side_dishes.create');
+    Route::put('/orders/{order_id}/side-dishes/{side_dish_id}', [OrderSideDishesController::class, 'update'])
+        ->name('order_side_dishes.update');
     Route::delete('/orders/{order_id}/side-dishes/{side_dish_id}', [OrderSideDishesController::class, 'destroy'])
         ->name('order_side_dishes.destroy');
 

@@ -31,14 +31,22 @@
         <?php endif; ?>
 
         <ul id="side_dish_list" class="list-group mb-3">
-            <?php foreach ($orderSideDishes as $sideDish) : ?>
+            <?php foreach ($orderSideDishes as $orderSideDish) : ?>
+                <?php $sideDish = $orderSideDish->sideDish; ?>
                 <li id="side_dish_<?= $sideDish->id ?>" class="list-group-item d-flex justify-content-between align-items-center">
-                    <span><?= htmlspecialchars($sideDish->name) ?> - R$ <?= number_format((float) $sideDish->price, 2, ',', '.') ?></span>
+                    <span><span class="side-dish-quantity"><?= $orderSideDish->quantity ?></span>x <?= htmlspecialchars($sideDish->name) ?> - R$ <?= number_format((float) $sideDish->price, 2, ',', '.') ?></span>
                     <?php if ($order->isOrdered()) : ?>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-side-dish"
-                            data-url="<?= route('order_side_dishes.destroy', ['order_id' => $order->id, 'side_dish_id' => $sideDish->id]) ?>">
-                            <i class="bi bi-trash"></i> Remover
-                        </button>
+                        <div class="d-flex gap-2">
+                            <input type="number" min="1" value="<?= $orderSideDish->quantity ?>" class="form-control form-control-sm quantity-input">
+                            <button type="button" class="btn btn-sm btn-outline-primary update-side-dish"
+                                data-url="<?= route('order_side_dishes.update', ['order_id' => $order->id, 'side_dish_id' => $sideDish->id]) ?>">
+                                Alterar
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-side-dish"
+                                data-url="<?= route('order_side_dishes.destroy', ['order_id' => $order->id, 'side_dish_id' => $sideDish->id]) ?>">
+                                <i class="bi bi-trash"></i> Remover
+                            </button>
+                        </div>
                     <?php endif; ?>
                 </li>
             <?php endforeach; ?>
@@ -51,6 +59,7 @@
                         <option value="<?= $sideDish->id ?>"><?= htmlspecialchars($sideDish->name) ?></option>
                     <?php endforeach; ?>
                 </select>
+                <input type="number" id="side_dish_quantity" min="1" value="1" class="form-control">
                 <button type="button" id="add_side_dish" class="btn btn-outline-success"
                     data-url="<?= route('order_side_dishes.create', ['order_id' => $order->id]) ?>">
                     <i class="bi bi-plus-lg"></i> Adicionar

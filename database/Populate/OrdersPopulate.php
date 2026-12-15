@@ -29,6 +29,7 @@ class OrdersPopulate
             $orderSideDish = new OrderSideDish([
                 'order_id' => $order->id,
                 'side_dish_id' => $sideDishes[$i]->id,
+                'quantity' => $i + 1,
             ]);
             $orderSideDish->save();
         }

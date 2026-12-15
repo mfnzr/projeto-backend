@@ -51,11 +51,12 @@ class OrderSideDishTest extends TestCase
         $this->maionese->save();
     }
 
-    private function addSideDish(SideDish $sideDish): OrderSideDish
+    private function addSideDish(SideDish $sideDish, int $quantity = 1): OrderSideDish
     {
         $orderSideDish = new OrderSideDish([
             'order_id' => $this->order->id,
-            'side_dish_id' => $sideDish->id
+            'side_dish_id' => $sideDish->id,
+            'quantity' => $quantity
         ]);
         $orderSideDish->save();
 
@@ -66,7 +67,8 @@ class OrderSideDishTest extends TestCase
     {
         $orderSideDish = new OrderSideDish([
             'order_id' => $this->order->id,
-            'side_dish_id' => $this->farofa->id
+            'side_dish_id' => $this->farofa->id,
+            'quantity' => 2
         ]);
 
         $this->assertTrue($orderSideDish->save());
@@ -75,7 +77,7 @@ class OrderSideDishTest extends TestCase
 
     public function test_should_not_add_without_order(): void
     {
-        $orderSideDish = new OrderSideDish(['side_dish_id' => $this->farofa->id]);
+        $orderSideDish = new OrderSideDish(['side_dish_id' => $this->farofa->id, 'quantity' => 1]);
 
         $this->assertFalse($orderSideDish->save());
         $this->assertEquals('não pode ser vazio!', $orderSideDish->errors('order_id'));
@@ -83,7 +85,7 @@ class OrderSideDishTest extends TestCase
 
     public function test_should_not_add_without_side_dish(): void
     {
-        $orderSideDish = new OrderSideDish(['order_id' => $this->order->id]);
+        $orderSideDish = new OrderSideDish(['order_id' => $this->order->id, 'quantity' => 1]);
 
         $this->assertFalse($orderSideDish->save());
         $this->assertEquals('não pode ser vazio!', $orderSideDish->errors('side_dish_id'));
@@ -91,7 +93,7 @@ class OrderSideDishTest extends TestCase
 
     public function test_should_not_add_to_an_order_that_does_not_exist(): void
     {
-        $orderSideDish = new OrderSideDish(['order_id' => 999, 'side_dish_id' => $this->farofa->id]);
+        $orderSideDish = new OrderSideDish(['order_id' => 999, 'side_dish_id' => $this->farofa->id, 'quantity' => 1]);
 
         $this->assertFalse($orderSideDish->save());
         $this->assertEquals('pedido não encontrado!', $orderSideDish->errors('order_id'));
@@ -99,7 +101,7 @@ class OrderSideDishTest extends TestCase
 
     public function test_should_not_add_a_side_dish_that_does_not_exist(): void
     {
-        $orderSideDish = new OrderSideDish(['order_id' => $this->order->id, 'side_dish_id' => 999]);
+        $orderSideDish = new OrderSideDish(['order_id' => $this->order->id, 'side_dish_id' => 999, 'quantity' => 1]);
 
         $this->assertFalse($orderSideDish->save());
         $this->assertEquals('acompanhamento não encontrado!', $orderSideDish->errors('side_dish_id'));
@@ -111,7 +113,8 @@ class OrderSideDishTest extends TestCase
 
         $orderSideDish = new OrderSideDish([
             'order_id' => $this->order->id,
-            'side_dish_id' => $this->farofa->id
+            'side_dish_id' => $this->farofa->id,
+            'quantity' => 2
         ]);
 
         $this->assertFalse($orderSideDish->save());
@@ -126,8 +129,8 @@ class OrderSideDishTest extends TestCase
         $this->expectException(PDOException::class);
 
         Database::getDatabaseConn()->exec(
-            "INSERT INTO order_side_dishes (order_id, side_dish_id) "
-            . "VALUES ({$this->order->id}, {$this->farofa->id})"
+            "INSERT INTO order_side_dishes (order_id, side_dish_id, quantity) "
+            . "VALUES ({$this->order->id}, {$this->farofa->id}, 1)"
         );
     }
 
@@ -136,7 +139,7 @@ class OrderSideDishTest extends TestCase
         $this->expectException(PDOException::class);
 
         Database::getDatabaseConn()->exec(
-            "INSERT INTO order_side_dishes (order_id, side_dish_id) VALUES (999, {$this->farofa->id})"
+            "INSERT INTO order_side_dishes (order_id, side_dish_id, quantity) VALUES (999, {$this->farofa->id}, 1)"
         );
     }
 
@@ -175,10 +178,10 @@ class OrderSideDishTest extends TestCase
     {
         $this->assertEquals('-', $this->order->sideDishNames());
 
-        $this->addSideDish($this->farofa);
-        $this->addSideDish($this->maionese);
+        $this->addSideDish($this->farofa, 2);
+        $this->addSideDish($this->maionese, 3);
 
-        $this->assertEquals('Farofa, Maionese', $this->order->sideDishNames());
+        $this->assertEquals('2x Farofa, 3x Maionese', $this->order->sideDishNames());
     }
 
     public function test_has_orders_should_be_true_only_for_side_dish_in_orders(): void
@@ -207,5 +210,43 @@ class OrderSideDishTest extends TestCase
         $this->expectException(PDOException::class);
 
         $this->farofa->destroy();
+    }
+
+    public function test_should_save_the_quantity(): void
+    {
+        $orderSideDish = $this->addSideDish($this->farofa, 2);
+
+        $this->assertEquals(2, OrderSideDish::findById($orderSideDish->id)->quantity);
+    }
+
+    public function test_should_change_the_quantity(): void
+    {
+        $farofa = $this->addSideDish($this->farofa, 2);
+        $maionese = $this->addSideDish($this->maionese, 3);
+
+        $farofa->quantity = 4;
+
+        $this->assertTrue($farofa->save());
+        $this->assertEquals(4, OrderSideDish::findById($farofa->id)->quantity);
+        $this->assertEquals(3, OrderSideDish::findById($maionese->id)->quantity);
+        $this->assertCount(2, OrderSideDish::all());
+    }
+
+    public function test_should_not_add_with_invalid_quantity(): void
+    {
+        $invalidQuantities = [null, '', '0', '-1', '1.5', 'abc'];
+
+        foreach ($invalidQuantities as $quantity) {
+            $orderSideDish = new OrderSideDish([
+                'order_id' => $this->order->id,
+                'side_dish_id' => $this->farofa->id,
+                'quantity' => $quantity
+            ]);
+
+            $this->assertFalse($orderSideDish->save());
+            $this->assertEquals('deve ser um número inteiro maior que zero!', $orderSideDish->errors('quantity'));
+        }
+
+        $this->assertCount(0, OrderSideDish::all());
     }
 }

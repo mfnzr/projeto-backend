@@ -129,7 +129,7 @@ class AuthenticatedAccessTest extends TestCase
 
         $response = $this->client->post('/orders/' . $order->id . '/side-dishes', [
             'headers' => ['Accept' => 'application/json'],
-            'form_params' => ['side_dish_id' => $sideDish->id]
+            'form_params' => ['side_dish_id' => $sideDish->id, 'quantity' => 2]
         ]);
 
         $this->assertEquals(302, $response->getStatusCode());
@@ -137,12 +137,38 @@ class AuthenticatedAccessTest extends TestCase
         $this->assertCount(0, OrderSideDish::all());
     }
 
+    public function test_guest_cannot_change_side_dish_quantity(): void
+    {
+        $order = $this->createOrder();
+        $sideDish = new SideDish(['name' => 'Farofa', 'price' => '8.00']);
+        $sideDish->save();
+        $orderSideDish = new OrderSideDish([
+            'order_id' => $order->id,
+            'side_dish_id' => $sideDish->id,
+            'quantity' => 2
+        ]);
+        $orderSideDish->save();
+
+        $response = $this->client->post('/orders/' . $order->id . '/side-dishes/' . $sideDish->id, [
+            'headers' => ['Accept' => 'application/json'],
+            'form_params' => ['_method' => 'PUT', 'quantity' => 4]
+        ]);
+
+        $this->assertEquals(302, $response->getStatusCode());
+        $this->assertEquals('/login', $response->getHeaderLine('Location'));
+        $this->assertEquals(2, OrderSideDish::all()[0]->quantity);
+    }
+
     public function test_guest_cannot_remove_side_dish_from_order(): void
     {
         $order = $this->createOrder();
         $sideDish = new SideDish(['name' => 'Farofa', 'price' => '8.00']);
         $sideDish->save();
-        $orderSideDish = new OrderSideDish(['order_id' => $order->id, 'side_dish_id' => $sideDish->id]);
+        $orderSideDish = new OrderSideDish([
+            'order_id' => $order->id,
+            'side_dish_id' => $sideDish->id,
+            'quantity' => 2
+        ]);
         $orderSideDish->save();
 
         $response = $this->client->post('/orders/' . $order->id . '/side-dishes/' . $sideDish->id, [

@@ -99,7 +99,7 @@ class OrderSideDishesControllerTest extends ControllerTestCase
             'Não foi possível adicionar: use uma quantidade inteira maior que zero'
             . ' e um acompanhamento que ainda não está no pedido',
             $json['error']
-        );        
+        );       
         $this->assertCount(1, OrderSideDish::all());
     }
 

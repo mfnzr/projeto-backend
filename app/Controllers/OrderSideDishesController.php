@@ -34,7 +34,7 @@ class OrderSideDishesController extends Controller
             $this->renderError(
                 'Não foi possível adicionar: use uma quantidade inteira maior que zero'
                 . ' e um acompanhamento que ainda não está no pedido'
-            );            
+            );
             return;
         }
 

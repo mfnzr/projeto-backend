@@ -1,0 +1,107 @@
+<div class="card col-lg-8">
+    <div class="card-body">
+        <h2 class="h4 card-title">Pedido #<?= $order->id ?></h2>
+        <p class="card-text mb-1"><strong>Cliente:</strong> <?= htmlspecialchars($order->customer->name) ?> - <?= htmlspecialchars($order->customer->phone) ?></p>
+        <p class="card-text mb-1"><strong>Data:</strong> <?= date('d/m/Y H:i', strtotime($order->created_at)) ?></p>
+        <p class="card-text"><strong>Status:</strong> <?= $order->statusName() ?></p>
+
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th class="text-end">Unidades</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($order->items as $item) : ?>
+                    <tr>
+                        <td><?= htmlspecialchars($item->product->name) ?></td>
+                        <td class="text-end"><?= $item->quantity ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+
+        <h3 class="h6">Acompanhamentos</h3>
+
+        <?php if (empty($orderSideDishes)) : ?>
+            <p id="no_side_dishes" class="text-muted">Nenhum acompanhamento.</p>
+        <?php else : ?>
+            <p id="no_side_dishes" class="text-muted d-none">Nenhum acompanhamento.</p>
+        <?php endif; ?>
+
+        <ul id="side_dish_list" class="list-group mb-3">
+            <?php foreach ($orderSideDishes as $orderSideDish) : ?>
+                <?php
+                $sideDish = $orderSideDish->sideDish;
+                $note = (string) $orderSideDish->note;
+                $url = route('order_side_dishes.destroy', ['order_id' => $order->id, 'side_dish_id' => $sideDish->id]);
+                ?>
+                <li id="side_dish_<?= $sideDish->id ?>" class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span><?= htmlspecialchars($sideDish->name) ?> - R$ <?= number_format((float) $sideDish->price, 2, ',', '.') ?></span>
+                        <?php if ($order->isOrdered()) : ?>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-side-dish" data-url="<?= $url ?>">
+                                <i class="bi bi-trash"></i> Remover
+                            </button>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if ($order->isOrdered()) : ?>
+                        <textarea class="form-control form-control-sm mt-2 note-input" rows="2" maxlength="200"
+                            aria-label="Observação" placeholder="Observação (opcional)"><?= htmlspecialchars($note) ?></textarea>
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span class="note-status"></span>
+                            <span class="note-counter"><?= mb_strlen($note) ?>/200</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary save-note" data-url="<?= $url ?>">
+                            <?= $note === '' ? 'Adicionar observação' : 'Salvar edição' ?>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary remove-note<?= $note === '' ? ' d-none' : '' ?>"
+                            data-url="<?= $url ?>">
+                            Remover observação
+                        </button>
+                    <?php elseif ($note !== '') : ?>
+                        <div class="small text-muted text-break">Observação: <?= nl2br(htmlspecialchars($note)) ?></div>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+
+        <?php if ($order->isOrdered()) : ?>
+            <div class="input-group mb-2">
+                <select id="side_dish_select" class="form-select">
+                    <?php foreach ($sideDishes as $sideDish) : ?>
+                        <option value="<?= $sideDish->id ?>"><?= htmlspecialchars($sideDish->name) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="button" id="add_side_dish" class="btn btn-outline-success"
+                    data-url="<?= route('order_side_dishes.create', ['order_id' => $order->id]) ?>">
+                    <i class="bi bi-plus-lg"></i> Adicionar
+                </button>
+            </div>
+            <div id="side_dish_message" class="text-danger small mb-3"></div>
+        <?php endif; ?>
+
+        <div class="d-flex flex-wrap gap-2">
+            <?php if ($order->isOrdered()) : ?>
+                <a href="<?= route('sales.new', ['order_id' => $order->id]) ?>" class="btn btn-success">
+                    <i class="bi bi-bag-check"></i> Registrar retirada
+                </a>
+                <a href="<?= route('orders.edit', ['id' => $order->id]) ?>" class="btn btn-outline-primary">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+                <form action="<?= route('orders.cancel', ['id' => $order->id]) ?>" method="POST"
+                    onsubmit="return confirm('Cancelar este pedido? As unidades voltam para o disponível.')">
+                    <input type="hidden" name="_method" value="PUT">
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-x-circle"></i> Cancelar pedido
+                    </button>
+                </form>
+            <?php endif; ?>
+            <a href="<?= route('orders.index') ?>" class="btn btn-outline-secondary">Voltar</a>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/order_side_dishes.js?v=2"></script>

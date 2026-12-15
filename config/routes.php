@@ -58,8 +58,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/orders/{id}', [OrdersController::class, 'destroy'])->name('orders.destroy');
 
     Route::post('/orders/{order_id}/side-dishes', [OrderSideDishesController::class, 'create'])->name('order_side_dishes.create');
-    Route::put('/orders/{order_id}/side-dishes/{side_dish_id}', [OrderSideDishesController::class, 'update'])->name('order_side_dishes.update');
-    Route::delete('/orders/{order_id}/side-dishes/{side_dish_id}', [OrderSideDishesController::class, 'destroy'])->name('order_side_dishes.destroy');
+        Route::put('/orders/{order_id}/side-dishes/{side_dish_id}', [OrderSideDishesController::class, 'update'])
+            ->name('order_side_dishes.update');
+    Route::delete('/orders/{order_id}/side-dishes/{side_dish_id}', [OrderSideDishesController::class, 'destroy'])
+            ->name('order_side_dishes.destroy');
 
     Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
     Route::get('/sales/new', [SalesController::class, 'new'])->name('sales.new');

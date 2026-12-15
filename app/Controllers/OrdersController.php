@@ -5,6 +5,7 @@ namespace App\Controllers;
 use Core\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\OrderSideDish;
 use App\Models\Production;
 use App\Models\SideDish;
 use Lib\FlashMessage;
@@ -37,7 +38,7 @@ class OrdersController extends Controller
             $this->redirectTo(route('orders.index'));
         }
 
-        $orderSideDishes = $order->sideDishes;
+        $orderSideDishes = OrderSideDish::where(['order_id' => $order->id]);
         $sideDishes = SideDish::all();
 
         $this->render('orders/show', compact('title', 'order', 'orderSideDishes', 'sideDishes'));

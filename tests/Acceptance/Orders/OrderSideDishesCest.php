@@ -175,7 +175,8 @@ class OrderSideDishesCest extends BaseAcceptanceCest
             . ' e um acompanhamento que ainda não está no pedido',
             5,
             '#side_dish_message'
-        );        Assert::assertCount(1, OrderSideDish::all());
+        );        
+        Assert::assertCount(1, OrderSideDish::all());
     }
 
     public function adminCannotDeleteSideDishUsedInOrders(AcceptanceTester $page): void
